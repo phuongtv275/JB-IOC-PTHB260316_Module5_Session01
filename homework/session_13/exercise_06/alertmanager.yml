@@ -1,0 +1,24 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  group_by: ['alertname', 'instance']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 1h
+  receiver: 'dev-oncall-slack'
+
+receivers:
+  - name: 'dev-oncall-slack'
+    slack_configs:
+      # Thay bằng Slack Incoming Webhook URL thật khi chạy thực tế (hoặc dùng api_url_file để bảo mật)
+      - api_url: 'https://slack.example.com/webhook'
+        channel: '#alerts-prod'
+        send_resolved: true
+        title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+        text: >-
+          {{ range .Alerts }}
+          *Mức độ:* {{ .Labels.severity }}
+          *Mô tả:* {{ .Annotations.summary }}
+          *Chi tiết:* {{ .Annotations.description }}
+          {{ end }}

@@ -1,0 +1,20 @@
+groups:
+  - name: host_resource_alerts
+    rules:
+      - alert: HighHostCpuUsage
+        expr: (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m]))) * 100 > 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CPU máy chủ vượt ngưỡng 90% ({{ $labels.instance }})"
+          description: "CPU sử dụng hiện tại là {{ printf \"%.2f\" $value }}% và đã duy trì > 90% liên tục trong 1 phút."
+
+      - alert: HighHostMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "RAM máy chủ vượt ngưỡng 90% ({{ $labels.instance }})"
+          description: "RAM sử dụng hiện tại là {{ printf \"%.2f\" $value }}% và đã duy trì > 90% liên tục trong 1 phút."

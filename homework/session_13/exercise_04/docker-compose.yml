@@ -1,0 +1,30 @@
+services:
+  ecommerce-api:
+    image: ecommerce-api:latest
+    container_name: ecommerce-api
+    restart: unless-stopped
+    # Không khai báo ports để tránh lộ cổng 8080 ra ngoài Internet;
+    # các service trong cùng Docker Compose vẫn gọi được qua ecommerce-api:8080
+    expose:
+      - "8080"
+    environment:
+      - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,prometheus
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+    ports:
+      - "9090:9090"
+    depends_on:
+      - ecommerce-api
+
+volumes:
+  prometheus_data:

@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: backend-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Chỉ mở endpoint health và prometheus ra HTTP; mọi endpoint khác mặc định bị ẩn
+        include: health,prometheus
+        # Chặn tường minh các endpoint nhạy cảm phòng trường hợp sau này đổi include thành '*'
+        exclude: env,shutdown
+  endpoint:
+    prometheus:
+      enabled: true
+    env:
+      enabled: false
+    shutdown:
+      enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}
